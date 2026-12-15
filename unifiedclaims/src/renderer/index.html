@@ -1,0 +1,112 @@
+<!doctype html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; connect-src 'none'"><title>Единая досудебная работа</title><link rel="icon" href="brand/mark.svg"><link rel="stylesheet" href="styles.css"></head><body>
+<div class="app">
+<aside class="sidebar">
+ <div class="brand"><img class="brand-logo" src="brand/logo-h.svg" alt="Расчетный центр города Москвы"><div class="brand-title"><small>ПРОГРАММА</small><b>Единая досудебная работа</b></div></div>
+ <div class="nav-label">РАБОТА С ДОЛЖНИКАМИ</div>
+ <button class="nav" data-view="crm"><span>◎</span> CRM — дела <i class="nav-badge hidden" id="crm-badge"></i></button>
+ <div class="nav-label">ДАННЫЕ</div>
+ <button class="nav active" data-view="home"><span>⌂</span> Обзор</button>
+ <button class="nav" data-view="import"><span>⇧</span> Импорт</button>
+ <button class="nav" data-view="suppliers"><span>▤</span> Поставщики</button>
+ <button class="nav" data-view="consumers"><span>♙</span> Потребители</button>
+ <div class="nav-label">ДОКУМЕНТЫ</div>
+ <button class="nav" data-view="claims"><span>▧</span> Претензии</button>
+ <button class="nav" data-view="templates"><span>❏</span> Бланки</button>
+ <button class="nav" data-view="mail"><span>✉</span> Outlook</button>
+  <div class="nav-label">АНАЛИТИКА</div>
+  <button class="nav" data-view="studio"><span>◈</span> Аналитический центр</button>
+  <button class="nav" data-view="analytics"><span>◔</span> Сравнение выгрузок</button>
+ <div class="sidebar-bottom">
+  <div class="user-chip"><div class="avatar">UC</div><div><b>Локальная база</b><small>Данные на этом ПК</small></div></div>
+  <button class="nav" data-view="history"><span>↺</span> История и копии</button>
+  <button class="nav" id="open-folder"><span>⚙</span> Папка данных</button>
+ </div>
+</aside>
+<main class="main">
+ <header class="topbar"><div class="top-left"><button class="back-btn hidden" id="nav-back" title="Назад">‹</button><div><div class="eyebrow">ПАНЕЛЬ УПРАВЛЕНИЯ</div><h1 id="page-title">Обзор</h1></div></div>
+  <div class="top-actions"><button class="secondary search-btn" id="open-search" title="Поиск по всем разделам (Ctrl+K)">⌕ Поиск <kbd>Ctrl K</kbd></button><span class="local-pill"><span></span> Локальное хранение</span><button class="primary" id="quick-import">＋ Импорт</button></div></header>
+
+ <section id="view-home" class="view">
+  <div class="welcome"><div><div class="eyebrow light">ЕДИНАЯ ДОСУДЕБНАЯ РАБОТА / ОБЗОР</div><h2>Всё под контролем.</h2><p>Поставщики, потребители, долги и претензии — в одном месте.</p></div><div class="welcome-orb"><img src="brand/mark-white.svg" alt=""></div></div>
+  <div id="home-actions"></div>
+  <div class="stat-grid">
+   <article class="stat" data-link="suppliers"><div class="stat-top">Поставщики <span>▤</span></div><strong id="stat-suppliers">—</strong><small>Управляющие организации</small></article>
+   <article class="stat" data-link="consumers"><div class="stat-top">Потребители <span>♙</span></div><strong id="stat-consumers">—</strong><small>Карточки в базе</small></article>
+   <article class="stat" data-link="studio"><div class="stat-top">Долг и пени <span>₽</span></div><strong id="stat-debt">—</strong><small id="stat-contracts">Договоров: —</small></article>
+   <article class="stat alert" data-link="consumers-noemail"><div class="stat-top">Без Email <span>!</span></div><strong id="stat-missing">—</strong><small>Требуют заполнения</small></article>
+  </div>
+  <div class="panel" id="sent-dash" style="margin-bottom:16px">
+    <div class="panel-head" style="display:flex;justify-content:space-between;align-items:center"><div><h3>Направленные претензии</h3><p>Сколько претензий отправлено и на какую сумму</p></div><div class="row-actions"><button class="secondary small" data-dash-metric="count">Количество</button><button class="secondary small" data-dash-metric="amount">Сумма</button></div></div>
+    <div class="stat-grid" style="margin:14px 0 8px">
+     <article class="stat"><div class="stat-top">Направлено претензий <span>✉</span></div><strong id="sd-count">—</strong><small id="sd-queued">&nbsp;</small></article>
+     <article class="stat"><div class="stat-top">На сумму <span>₽</span></div><strong id="sd-amount">—</strong><small id="sd-split">&nbsp;</small></article>
+     <article class="stat"><div class="stat-top">За 7 дней <span>7</span></div><strong id="sd-week">—</strong><small id="sd-week-sum">&nbsp;</small></article>
+     <article class="stat"><div class="stat-top">За 30 дней <span>30</span></div><strong id="sd-month">—</strong><small id="sd-month-sum">&nbsp;</small></article>
+    </div>
+    <div class="dash-cols"><div><div class="hint" style="margin:0 0 6px" id="sd-chart-title">Отправлено по дням (30 дней)</div><div id="sd-chart" class="dash-chart"></div><div class="dash-axis"><span id="sd-axis-from"></span><span id="sd-axis-to"></span></div></div><div><div class="hint" style="margin:0 0 6px">По поставщикам</div><div id="sd-suppliers"></div></div></div>
+   </div>
+  <div class="content-grid">
+   <article class="panel"><div class="panel-head"><div><h3>Быстрые действия</h3><p>Основные операции</p></div></div><div class="action-list">
+    <button class="action" data-goto="import"><span class="action-icon blue">⇧</span><span><b>Загрузить реестр</b><small>Excel любого формата (.xlsx, .xls, .ods, .csv) — с предпросмотром перед записью</small></span><span class="chev">›</span></button>
+    <button class="action" data-goto="claims"><span class="action-icon purple">▧</span><span><b>Подготовить претензии</b><small>Массово по должникам, предпросмотр, подтверждение, Outlook</small></span><span class="chev">›</span></button>
+    <button class="action" data-goto="templates"><span class="action-icon green">❏</span><span><b>Бланки претензий</b><small>Word-бланки с полями, привязка к поставщику</small></span><span class="chev">›</span></button></div></article>
+   <article class="panel notice"><div class="notice-icon">✦</div><h3>Статус претензий</h3><div id="claim-stats" class="hint">—</div><button class="text-button" data-goto="claims">Открыть претензии →</button></article>
+  </div>
+ </section>
+
+ <section id="view-crm" class="view hidden"><div id="crm-root"></div></section>
+
+ <section id="view-import" class="view hidden"><div id="import-root"></div></section>
+
+ <section id="view-suppliers" class="view hidden">
+  <div class="toolbar"><div><h2>Поставщики</h2><p>Управляющие организации: реквизиты, районы, подписанты и бланк</p></div><div class="tools"><button class="primary" id="add-supplier">＋ Добавить поставщика</button></div></div>
+  <div id="sup-ao-tabs" class="ao-tabs"></div><div id="sup-ao-note" class="ao-note"></div>
+  <div class="searchbar"><span>⌕</span><input id="supplier-search" placeholder="Поиск по названию, ИНН, адресу, району..."></div>
+  <div id="supplier-bulk"></div>
+  <div id="supplier-list" class="supplier-grid"></div>
+ </section>
+
+ <section id="view-consumers" class="view hidden">
+  <div class="toolbar"><div><h2>Потребители</h2><p>Один потребитель может иметь несколько договоров и КП</p></div><div class="tools"><button class="secondary" id="export-debts">⇩ Выгрузить в Excel</button><button class="primary" id="add-consumer">＋ Добавить потребителя</button></div></div>
+  <div id="con-ao-tabs" class="ao-tabs"></div><div id="con-ao-note" class="ao-note"></div>
+  <div class="searchbar"><span>⌕</span><input id="consumer-search" placeholder="Поиск по названию, Email, ИНН, договору, КП, адресу..."><select id="district-filter" class="hidden"><option value="">Все районы</option></select><select id="supplier-filter"><option value="">Все поставщики</option></select><select id="email-filter"><option value="all">Все карточки</option><option value="missing">Без Email</option><option value="valid">С Email</option></select><select id="debt-filter"><option value="all">Все</option><option value="debt">С долгом</option></select></div>
+  <div id="consumer-bulk"></div>
+  <div class="table-wrap"><table><thead><tr><th style="width:30px"><input type="checkbox" id="consumer-all"></th><th data-sort="name">ПОТРЕБИТЕЛЬ</th><th data-sort="email">EMAIL</th><th data-sort="suppliers">ПОСТАВЩИКИ</th><th data-sort="contracts">ДОГОВОРОВ</th><th class="num" data-sort="total">ДОЛГ + ПЕНИ</th><th data-sort="timer">Дней с момента отправки претензии</th><th></th></tr></thead><tbody id="consumer-rows"></tbody></table></div>
+  <div class="hint" id="consumer-count"></div>
+ </section>
+
+ <section id="view-claims" class="view hidden">
+  <div class="toolbar"><div><h2>Претензии</h2><p>Создание, предпросмотр, подтверждение и документы по конкретному договору</p></div><div class="tools"><button class="secondary" id="export-claims">⇩ Excel</button><button class="secondary" id="new-claim">＋ Вручную</button><button class="primary" id="bulk-claims">▧ Создать по должникам</button></div></div>
+  <div id="claim-tabs" class="main-tabs"><button type="button" class="main-tab active" data-ctab="work">Претензии для отработки <b id="ctab-work-n">0</b></button><button type="button" class="main-tab" data-ctab="sent">Отправленные (архив) <b id="ctab-sent-n">0</b></button></div>
+  <div id="claim-ao-tabs" class="ao-tabs"></div><div id="claim-ao-note" class="ao-note"></div>
+  <div class="filters"><input id="claim-search" placeholder="Поиск: потребитель, email, договор, КП, №..." style="flex:1;min-width:220px"><select id="claim-district" class="hidden"><option value="">Все районы</option></select><select id="claim-status"><option value="">Все статусы</option><option value="draft">Черновик</option><option value="generated">Документ создан</option><option value="previewed">Просмотрена</option><option value="approved">Подтверждена</option></select></div>
+  <div id="claim-bulk"></div>
+  <div class="panel"><div class="table-wrap"><table><thead><tr><th style="width:30px"><input type="checkbox" id="claim-all"></th><th data-sort="ref">№</th><th data-sort="consumer">Потребитель</th><th data-sort="supplier">Поставщик</th><th data-sort="contract">Договор / КП</th><th class="num" data-sort="total">Сумма</th><th data-sort="status">Статус</th><th></th></tr></thead><tbody id="claim-rows"></tbody></table></div></div>
+ </section>
+
+ <section id="view-templates" class="view hidden">
+  <div class="toolbar"><div><h2>Бланки</h2><p>Word-бланки претензий. Поля вида {NAME_POTREB} заполняются из базы; бланк можно привязать к поставщику</p></div><div class="tools"><button class="secondary" id="open-templates-folder">Папка бланков</button><button class="primary" id="add-template">＋ Добавить бланк (.docx / .doc)</button></div></div>
+  <div id="template-list"></div>
+  <div class="panel" style="margin-top:16px"><h3>Поля для бланков</h3><p class="hint">Поддерживаются имена из прежних макросов и новые. Таблица услуг: строка с {NAME_USL} {PERIODS} {REST1} {итого пени1} повторяется для каждой услуги, строка «Итого» заполняется автоматически.</p>
+  <div class="checklist" id="fields-help"></div></div>
+ </section>
+
+ <section id="view-analytics" class="view hidden">
+  <div class="toolbar"><div><h2>Аналитика выгрузок</h2><p>Сравнение с предыдущими выгрузками, динамика долга и эффект претензий. Снимки долга сохраняются при каждой загрузке реестра и хранятся 1 год</p></div><button class="secondary" id="an-export">Выгрузить таблицу в Excel</button></div>
+  <div class="ao-tabs" id="an-tabs"><button type="button" class="ao-tab active" data-an="compare">Сравнение выгрузок</button><button type="button" class="ao-tab" data-an="trend">Динамика</button><button type="button" class="ao-tab" data-an="effect">Эффект претензий</button></div>
+  <div class="filters"><select id="an-ao"><option value="">Все АО</option></select><select id="an-district" class="hidden"><option value="">Все районы</option></select><select id="an-supplier"><option value="">Все поставщики</option></select><input id="an-search" placeholder="Поиск по потребителю..." style="flex:1;min-width:200px"></div>
+  <div class="filters" id="an-tabfilters"></div>
+  <div id="an-body"></div>
+ </section>
+ <section id="view-studio" class="view hidden"><div id="studio-root"></div></section>
+ <section id="view-mail" class="view hidden"><div class="toolbar"><div><h2>Outlook и контроль отправок</h2><p>Письма уходят в фоне, без открытия Outlook, с почты, указанной в карточке поставщика; повторная отправка блокируется</p></div><div class="row-actions"><label style="font-size:11px;color:#6b7383" title="Пауза между письмами при массовой отправке. Если почтовый сервер ограничивает частоту, увеличьте">Пауза между письмами, сек <input id="send-pause" type="number" min="0" max="120" value="5" style="width:64px;margin-left:4px"></label><input id="send-search" placeholder="Поиск: потребитель, поставщик, email, №…" style="width:230px"><button class="secondary" id="open-send-log">Журнал отправки</button><button class="secondary" id="check-mail">Проверить уведомления</button></div></div><div class="panel"><div id="mail-check-result" class="hint"></div><div class="table-wrap"><table><thead><tr><th data-sort="date">Дата</th><th data-sort="consumer">Потребитель</th><th data-sort="supplier">Поставщик</th><th data-sort="sender">Отправитель</th><th data-sort="recipient">Получатель</th><th data-sort="status">Статус</th></tr></thead><tbody id="send-rows"></tbody></table></div></div></section>
+
+ <section id="view-history" class="view hidden">
+  <div class="toolbar"><div><h2>История и резервные копии</h2><p>Загрузки можно отменить; перед удалением и импортом автоматически создаётся копия базы</p></div><div class="tools"><button class="secondary" id="backup-now">Создать копию сейчас</button><button class="secondary" id="restore-backup">Проверить копию…</button><button class="danger" id="wipe-data">Очистить все данные</button></div></div>
+  <div class="panel"><h3>Загрузки</h3><div class="table-wrap"><table><thead><tr><th>Дата</th><th>Файл</th><th>Строк</th><th>+ Поставщ.</th><th>+ Потреб.</th><th>+ Договоров</th><th>Обновлено</th><th>Статус</th><th></th></tr></thead><tbody id="batch-rows"></tbody></table></div></div>
+  <div class="panel" style="margin-top:16px"><h3>Журнал действий</h3><div class="table-wrap" style="max-height:340px;overflow:auto"><table><thead><tr><th>Время</th><th>Объект</th><th>Действие</th><th>Детали</th></tr></thead><tbody id="audit-rows"></tbody></table></div></div>
+ </section>
+</main></div>
+<div id="modal" class="modal hidden"><div class="modal-card" id="modal-card"><div class="modal-head"><h3 id="modal-title">Карточка</h3><button id="modal-close">×</button></div><div id="modal-body"></div></div></div>
+<div id="dock" class="dock"><div class="dock-item hidden" id="dock-send"></div><div class="dock-item hidden" id="dock-gen"></div></div>
+<div id="toast" class="toast"></div><script src="app.js"></script><script src="crm.js"></script><script src="hub.js"></script><script src="studio.js"></script></body></html>

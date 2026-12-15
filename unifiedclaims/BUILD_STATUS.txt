@@ -1,0 +1,5 @@
+UnifiedClaims 1.0.0 source delivery
+Source project package assembled.
+This environment is not Windows; no signed/Windows-tested EXE installer is included.
+Build on Windows 11 x64: npm install; npm test; npm run dist:win.
+Classic Word/Outlook COM integration requires desktop Office and must be validated on the target workstation.
