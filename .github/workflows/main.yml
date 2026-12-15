@@ -1,1 +1,57 @@
+name: Build UnifiedClaims EXE
 
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Windows x64
+    runs-on: windows-latest
+
+    defaults:
+      run:
+        working-directory: unifiedclaims
+
+    steps:
+      # Получение исходного кода
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Установка Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Установка зависимостей
+      - name: Install dependencies
+        run: npm install
+
+      # Проверка проекта
+      - name: Run tests
+        run: npm test
+
+      # Сборка нативного SQLite-модуля под Electron
+      - name: Rebuild native modules
+        run: npx electron-rebuild -f -w better-sqlite3
+
+      # Создание Windows EXE
+      - name: Build Windows installer
+        run: npm run dist:win
+
+      # Загрузка готового установщика
+      - name: Upload EXE artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: UnifiedClaims-Windows-x64
+          path: unifiedclaims/release/*.exe
+          if-no-files-found: error
+          retention-days: 30
